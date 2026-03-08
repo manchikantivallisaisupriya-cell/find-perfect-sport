@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Perfect Sport</title>
+  <style>
+    /* ─── CSS Variables ───────────────────────────────────────────── */
+    :root {
+      --purple: #6c63ff;
+      --pink:   #ff6b6b;
+      --yellow: #ffd93d;
+      --green:  #6bcb77;
+      --cyan:   #4fc3f7;
+      --dark:   #0f0e17;
+      --darker: #0a0914;
+      --card:   rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.12);
+      --text:   #ffffff;
+      --muted:  rgba(255,255,255,0.6);
+    }
+
+    /* ─── Reset ───────────────────────────────────────────────────── */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html { scroll-behavior:smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── Background ──────────────────────────────────────────────── */
+    #bg {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse at 20% 50%, #1a0533 0%, #0f0e17 50%, #001233 100%);
+      overflow: hidden;
+    }
+
+    .float-icon {
+      position: absolute;
+      font-size: 2.8rem;
+      opacity: 0.12;
+      animation: floatUp linear infinite;
+      user-select: none;
+      pointer-events: none;
+      filter: blur(0.5px);
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) rotate(0deg);   opacity: 0; }
+      8%   { opacity: 0.15; }
+      92%  { opacity: 0.15; }
+      100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ─── Screens ─────────────────────────────────────────────────── */
+    .screen {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: none; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 24px 16px;
+    }
+    .screen.active { display: flex; }
+
+    /* ─── Welcome Screen ──────────────────────────────────────────── */
+    #welcomeScreen .wrap {
+      text-align: center;
+      max-width: 680px;
+      animation: riseIn .8s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes riseIn {
+      from { opacity:0; transform:translateY(48px) scale(.97); }
+      to   { opacity:1; transform:translateY(0)    scale(1);   }
+    }
+
+    .trophy-icon {
+      font-size: 5rem;
+      display: block;
+      margin-bottom: 1rem;
+      animation: trophyBob 3s ease-in-out infinite;
+      filter: drop-shadow(0 0 24px rgba(255,215,0,.5));
+    }
+    @keyframes trophyBob {
+      0%,100% { transform: translateY(0) rotate(-3deg); }
+      50%      { transform: translateY(-14px) rotate(3deg); }
+    }
+
+    h1.brand {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 900;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #a78bfa 0%, #f472b6 40%, #fbbf24 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: .4rem;
+    }
+
+    .tagline {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: rgba(167,139,250,.9);
+      margin-bottom: 1rem;
+    }
+
+    .desc {
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 2rem;
+    }
+
+    .badges {
+      display: flex; flex-wrap: wrap;
+      gap: .6rem; justify-content: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .badge {
+      background: rgba(108,99,255,.18);
+      border: 1px solid rgba(108,99,255,.35);
+      border-radius: 50px;
+      padding: .35rem 1rem;
+      font-size: .82rem;
+      color: #c4b5fd;
+      letter-spacing: .3px;
+    }
+
+    /* ─── Buttons ─────────────────────────────────────────────────── */
+    .btn-main {
+      background: linear-gradient(135deg, #6c63ff, #a855f7);
+      color: #fff;
+      border: none;
+      padding: 1rem 3.2rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border-radius: 60px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform .25s, box-shadow .25s;
+      box-shadow: 0 0 28px rgba(108,99,255,.45);
+    }
+    .btn-main::after {
+      content:'';
+      position:absolute; inset:0;
+      background: linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);
+      transform: translateX(-100%);
+      transition: transform .5s;
+    }
+    .btn-main:hover::after { transform: translateX(100%); }
+    .btn-main:hover { transform:translateY(-4px) scale(1.04); box-shadow:0 12px 40px rgba(108,99,255,.6); }
+    .btn-main:active { transform: scale(.97); }
+
+    .btn-restart {
+      background: linear-gradient(135deg, #ff6b6b, #fbbf24);
+      color:#fff; border:none;
+      padding:.85rem 2.2rem;
+      font-size:1rem; font-weight:700;
+      border-radius:60px; cursor:pointer;
+      transition: transform .25s, box-shadow .25s;
+      box-shadow: 0 0 20px rgba(255,107,107,.35);
+    }
+    .btn-restart:hover { transform:translateY(-3px); box-shadow:0 10px 30px rgba(255,107,107,.5); }
+
+    /* ─── Quiz Screen ─────────────────────────────────────────────── */
+    #quizScreen .wrap {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    .quiz-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1rem;
+    }
+    .q-counter { font-size: .9rem; color: var(--muted); }
+    .q-counter strong { color: var(--purple); font-size: 1.1rem; }
+
+    /* Progress bar */
+    .prog-track {
+      height: 9px;
+      background: rgba(255,255,255,.1);
+      border-radius: 50px;
+      overflow: hidden;
+      margin-bottom: 1.8rem;
+    }
+    .prog-fill {
+      height: 100%;
+      border-radius: 50px;
+      background: linear-gradient(90deg, #6c63ff, #ec4899, #fbbf24);
+      transition: width .55s cubic-bezier(.4,0,.2,1);
+      position: relative;
+      overflow: hidden;
+    }
+    .prog-fill::after {
+      content:''; position:absolute; inset:0;
+      background: linear-gradient(90deg,transparent 0%,rgba(255,255,255,.35) 50%,transparent 100%);
+      animation: shimmer 1.8s linear infinite;
+    }
+    @keyframes shimmer {
+      from { transform: translateX(-100%); }
+      to   { transform: translateX(200%); }
+    }
+
+    /* Question card */
+    .q-card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 2rem 2rem 1.6rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .q-emoji { font-size: 2.8rem; margin-bottom: .8rem; display:block; }
+
+    .q-text {
+      font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+      font-weight: 700;
+      line-height: 1.5;
+      color: #fff;
+      margin-bottom: 1.4rem;
+    }
+
+    .options { display:grid; gap:.75rem; }
+
+    .opt {
+      background: rgba(255,255,255,.05);
+      border: 2px solid rgba(255,255,255,.1);
+      border-radius: 14px;
+      padding: .9rem 1.3rem;
+      color: #fff;
+      font-size: .98rem;
+      cursor: pointer;
+      text-align: left;
+      display: flex; align-items: center; gap: .9rem;
+      transition: background .2s, border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .opt:hover {
+      background: rgba(108,99,255,.2);
+      border-color: var(--purple);
+      transform: translateX(6px);
+    }
+    .opt.selected {
+      background: rgba(108,99,255,.28);
+      border-color: #6c63ff;
+      box-shadow: 0 0 18px rgba(108,99,255,.35);
+    }
+    .opt-ltr {
+      background: rgba(108,99,255,.3);
+      border-radius: 8px;
+      min-width: 32px; height: 32px;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:.85rem;
+      flex-shrink:0;
+      transition: background .2s;
+    }
+    .opt.selected .opt-ltr { background: var(--purple); }
+
+    .quiz-foot {
+      display:flex;
+      justify-content:flex-end;
+      align-items:center;
+      gap:1rem;
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, #6c63ff, #a855f7);
+      color:#fff; border:none;
+      padding:.85rem 2.2rem;
+      font-size:1rem; font-weight:700;
+      border-radius:60px; cursor:pointer;
+      transition: transform .25s, box-shadow .25s, opacity .25s;
+      box-shadow: 0 0 20px rgba(108,99,255,.3);
+      opacity:.4; pointer-events:none;
+    }
+    .btn-next.ready { opacity:1; pointer-events:all; }
+    .btn-next.ready:hover { transform:translateY(-3px); box-shadow:0 10px 30px rgba(108,99,255,.55); }
+
+    /* Slide transitions */
+    @keyframes slideOut { to   { opacity:0; transform:translateX(-70px); } }
+    @keyframes slideIn  { from { opacity:0; transform:translateX(70px);  } }
+    .anim-out { animation: slideOut .32s ease forwards; }
+    .anim-in  { animation: slideIn  .32s ease forwards; }
+
+    /* ─── Loading Screen ──────────────────────────────────────────── */
+    #loadingScreen .wrap {
+      text-align:center;
+      animation: riseIn .5s both;
+    }
+    .loader-ball {
+      width: 80px; height: 80px;
+      margin: 0 auto 1.8rem;
+      font-size: 3.5rem;
+      animation: spinBall 1.2s linear infinite;
+      display: flex; align-items:center; justify-content:center;
+    }
+    @keyframes spinBall { to { transform:rotate(360deg); } }
+
+    .load-title { font-size:1.7rem; font-weight:700; margin-bottom:.5rem; }
+    .load-sub   { color:var(--muted); font-size:1rem; }
+
+    .dots span {
+      opacity:0; animation:dotPop 1.4s infinite;
+      font-size:1.3rem; color:var(--purple);
+    }
+    .dots span:nth-child(2) { animation-delay:.2s; }
+    .dots span:nth-child(3) { animation-delay:.4s; }
+    @keyframes dotPop { 0%,70%,100%{opacity:0;} 35%{opacity:1;} }
+
+    /* Loading bar */
+    .load-bar-wrap {
+      width:240px; height:5px;
+      background:rgba(255,255,255,.1);
+      border-radius:50px;
+      overflow:hidden;
+      margin:.8rem auto 0;
+    }
+    .load-bar {
+      height:100%;
+      border-radius:50px;
+      background:linear-gradient(90deg,#6c63ff,#ec4899);
+      animation: loadFill 1.9s ease forwards;
+    }
+    @keyframes loadFill { from{width:0} to{width:100%} }
+
+    /* ─── Result Screen ───────────────────────────────────────────── */
+    #resultScreen .wrap {
+      max-width:660px;
+      text-align:center;
+      position:relative; z-index:10;
+      animation: riseIn .6s .1s both;
+    }
+
+    .result-emoji {
+      font-size: 6.5rem;
+      display:block;
+      margin-bottom:.8rem;
+      animation: popIn .55s cubic-bezier(.34,1.56,.64,1) .35s both;
+      filter: drop-shadow(0 0 30px rgba(255,215,0,.45));
+    }
+    @keyframes popIn {
+      from { transform:scale(0) rotate(-10deg); opacity:0; }
+      to   { transform:scale(1) rotate(0deg);   opacity:1; }
+    }
+
+    .result-eyebrow {
+      font-size:.85rem; letter-spacing:3px;
+      text-transform:uppercase;
+      color:var(--muted);
+      margin-bottom:.4rem;
+    }
+
+    .result-sport {
+      font-size:clamp(2.4rem,6vw,3.8rem);
+      font-weight:900;
+      background:linear-gradient(135deg,#fbbf24,#f472b6,#a78bfa);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+      margin-bottom:1.5rem;
+      letter-spacing:-1px;
+    }
+
+    .result-card {
+      background:var(--card);
+      backdrop-filter:blur(14px);
+      border:1px solid var(--border);
+      border-radius:22px;
+      padding:2rem;
+      margin-bottom:1.6rem;
+      text-align:left;
+    }
+
+    .match-pct {
+      display:inline-flex; align-items:center; gap:.5rem;
+      background:rgba(108,99,255,.2); border:1px solid rgba(108,99,255,.35);
+      border-radius:50px; padding:.3rem 1rem;
+      font-size:.9rem; color:#c4b5fd;
+      margin-bottom:1.2rem;
+    }
+    .match-pct strong { color:#a78bfa; font-size:1.1rem; }
+
+    .result-desc {
+      font-size:1.05rem;
+      color:#e2e8f0;
+      line-height:1.75;
+      margin-bottom:1.6rem;
+    }
+
+    .bars-label {
+      font-size:.82rem;
+      text-transform:uppercase;
+      letter-spacing:1.5px;
+      color:var(--muted);
+      margin-bottom:.75rem;
+    }
+
+    .score-bars { display:flex; flex-direction:column; gap:.55rem; }
+    .sb-row     { display:flex; align-items:center; gap:.75rem; }
+    .sb-name    { font-size:.82rem; color:var(--muted); width:105px; text-align:right; flex-shrink:0; }
+    .sb-track   { flex:1; height:9px; background:rgba(255,255,255,.1); border-radius:50px; overflow:hidden; }
+    .sb-fill    { height:100%; border-radius:50px; width:0; transition:width 1.1s cubic-bezier(.4,0,.2,1); }
+    .sb-val     { font-size:.82rem; color:#e2e8f0; width:46px; text-align:right; font-weight:700; }
+
+    .result-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+
+    /* ─── Confetti canvas ─────────────────────────────────────────── */
+    #confetti {
+      position:fixed; inset:0; pointer-events:none; z-index:9;
+    }
+
+    /* ─── Responsive ──────────────────────────────────────────────── */
+    @media (max-width:580px) {
+      .q-card { padding:1.4rem 1.2rem; }
+      .opt    { padding:.75rem 1rem; font-size:.9rem; }
+      .result-emoji { font-size:4.5rem; }
+      .sb-name { width:75px; font-size:.75rem; }
+      .result-card { padding:1.4rem 1.2rem; }
+    }
+
+    /* ─── Background Orbs ────────────────────────────────────────── */
+    .orb {
+      position:absolute; border-radius:50%;
+      filter:blur(90px); pointer-events:none;
+      animation: orbDrift ease-in-out infinite alternate;
+    }
+    @keyframes orbDrift {
+      from { transform:translate(0,0) scale(1); }
+      to   { transform:translate(70px,-50px) scale(1.2); }
+    }
+
+    /* ─── Float icon variants ─────────────────────────────────────── */
+    @keyframes floatUpWave {
+      0%   { transform:translateY(110vh) translateX(0)   rotate(0deg);   opacity:0; }
+      8%   { opacity:0.18; }
+      50%  { transform:translateY(50vh)  translateX(30px) rotate(360deg); }
+      92%  { opacity:0.18; }
+      100% { transform:translateY(-10vh) translateX(-20px) rotate(720deg); opacity:0; }
+    }
+    @keyframes floatUpFast {
+      0%   { transform:translateY(110vh) rotate(0deg);   opacity:0; }
+      6%   { opacity:0.22; }
+      94%  { opacity:0.22; }
+      100% { transform:translateY(-10vh) rotate(540deg); opacity:0; }
+    }
+    .float-icon.wave  { animation-name:floatUpWave; }
+    .float-icon.fast  { animation-name:floatUpFast; }
+    .float-icon.large { opacity:0.08; font-size:5rem !important; }
+
+    /* ─── Sport Ticker ────────────────────────────────────────────── */
+    .ticker-wrap {
+      width:100%; overflow:hidden;
+      margin:1rem 0 1.6rem;
+      -webkit-mask-image:linear-gradient(90deg,transparent,#fff 10%,#fff 90%,transparent);
+      mask-image:linear-gradient(90deg,transparent,#fff 10%,#fff 90%,transparent);
+    }
+    .ticker-track {
+      display:flex; gap:1rem;
+      width:max-content;
+      animation:tickerScroll 28s linear infinite;
+    }
+    .ticker-item {
+      font-size:1.9rem;
+      padding:.4rem .65rem;
+      border-radius:12px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.1);
+      flex-shrink:0;
+      transition:transform .2s;
+      cursor:default;
+    }
+    .ticker-item:hover { transform:scale(1.3) rotate(12deg); }
+    @keyframes tickerScroll {
+      from { transform:translateX(0); }
+      to   { transform:translateX(-50%); }
+    }
+
+    /* ─── Trophy with glow rings ──────────────────────────────────── */
+    .trophy-wrap {
+      position:relative; display:inline-block;
+      margin-bottom:1rem;
+    }
+    .trophy-ring {
+      position:absolute; inset:-18px;
+      border-radius:50%;
+      border:2px solid rgba(251,191,36,.35);
+      animation:ringPulse 2.8s ease-in-out infinite;
+      pointer-events:none;
+    }
+    .trophy-ring.r2 { inset:-34px; border-color:rgba(251,191,36,.15); animation-delay:.6s; }
+    .trophy-ring.r3 { inset:-52px; border-color:rgba(251,191,36,.07); animation-delay:1.2s; }
+    @keyframes ringPulse {
+      0%,100% { transform:scale(1);    opacity:.7; }
+      50%     { transform:scale(1.14); opacity:0;  }
+    }
+
+    /* ─── Sport grid pills ────────────────────────────────────────── */
+    .sport-grid {
+      display:flex; flex-wrap:wrap;
+      gap:.45rem; justify-content:center;
+      margin-bottom:1.4rem;
+    }
+    .sport-pill {
+      display:flex; align-items:center; gap:.35rem;
+      background:rgba(255,255,255,.055);
+      border:1px solid rgba(255,255,255,.11);
+      border-radius:50px;
+      padding:.28rem .85rem;
+      font-size:.8rem;
+      color:rgba(255,255,255,.8);
+      transition:background .2s,transform .2s,border-color .2s;
+      cursor:default;
+    }
+    .sport-pill:hover {
+      background:rgba(108,99,255,.28);
+      border-color:rgba(108,99,255,.55);
+      transform:translateY(-3px) scale(1.05);
+    }
+
+    /* ─── Stat boxes ──────────────────────────────────────────────── */
+    .stat-row {
+      display:flex; gap:1rem; justify-content:center;
+      margin-bottom:1.8rem; flex-wrap:wrap;
+    }
+    .stat-box {
+      text-align:center;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:16px;
+      padding:.7rem 1.2rem;
+      min-width:80px;
+      transition:transform .2s,border-color .2s;
+    }
+    .stat-box:hover { transform:translateY(-3px); border-color:rgba(108,99,255,.5); }
+    .stat-num {
+      font-size:1.7rem; font-weight:900;
+      background:linear-gradient(135deg,#a78bfa,#f472b6);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text; line-height:1;
+    }
+    .stat-lbl {
+      font-size:.68rem; color:var(--muted);
+      text-transform:uppercase; letter-spacing:1px; margin-top:.2rem;
+    }
+
+    /* ─── AI Badge ──────────────────────────────────────────────── */
+    .ai-badge {
+      display:inline-block;
+      background:linear-gradient(135deg, rgba(108,99,255,.22), rgba(168,85,247,.22));
+      border:1px solid rgba(108,99,255,.4);
+      border-radius:50px;
+      padding:.45rem 1.4rem;
+      font-size:.88rem;
+      color:#c4b5fd;
+      margin-bottom:1.2rem;
+      letter-spacing:.5px;
+      animation:riseIn .5s .15s both;
+      position:relative;
+      overflow:hidden;
+    }
+    .ai-badge::before {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);
+      animation:shimmer 2.5s linear infinite;
+    }
+
+    /* ─── Profile Trait Pills ──────────────────────────────────── */
+    .traits-label {
+      font-size:.75rem; text-transform:uppercase; letter-spacing:1.5px;
+      color:var(--muted); margin-bottom:.5rem;
+    }
+    .traits-wrap {
+      display:flex; flex-wrap:wrap;
+      gap:.45rem; justify-content:center;
+      margin-bottom:1.2rem;
+    }
+    .trait-pill {
+      background:rgba(108,99,255,.15);
+      border:1px solid rgba(108,99,255,.3);
+      border-radius:50px;
+      padding:.28rem .8rem;
+      font-size:.78rem;
+      color:rgba(255,255,255,.88);
+      opacity:0; transform:translateY(8px);
+      animation:traitIn .4s forwards;
+    }
+    .trait-pill:nth-child(1) { animation-delay:.1s; }
+    .trait-pill:nth-child(2) { animation-delay:.2s; }
+    .trait-pill:nth-child(3) { animation-delay:.3s; }
+    .trait-pill:nth-child(4) { animation-delay:.4s; }
+    .trait-pill:nth-child(5) { animation-delay:.5s; }
+    .trait-pill:nth-child(6) { animation-delay:.6s; }
+    @keyframes traitIn {
+      to { opacity:1; transform:translateY(0); }
+    }
+
+    /* ─── Loading Analysis Steps ───────────────────────────────── */
+    .load-steps {
+      text-align:left;
+      max-width:300px;
+      margin:1.2rem auto;
+    }
+    .load-step {
+      font-size:.88rem;
+      color:var(--muted);
+      padding:.35rem 0;
+      opacity:0;
+      transform:translateX(-16px);
+      transition:opacity .4s, transform .4s, color .4s;
+    }
+    .load-step.active {
+      opacity:1;
+      transform:translateX(0);
+      color:#c4b5fd;
+    }
+    .load-step.done {
+      opacity:.65;
+      transform:translateX(0);
+      color:#4ade80;
+    }
+
+    /* ─── AI Confidence Meter ──────────────────────────────────── */
+    .confidence-wrap {
+      display:flex; align-items:center; gap:.8rem;
+      margin-bottom:1rem;
+    }
+    .confidence-ring {
+      width:68px; height:68px; flex-shrink:0;
+    }
+    .confidence-ring svg { transform:rotate(-90deg); }
+    .confidence-ring circle {
+      fill:none; stroke-width:5;
+    }
+    .confidence-ring .ring-bg { stroke:rgba(255,255,255,.1); }
+    .confidence-ring .ring-fg {
+      stroke:var(--purple);
+      stroke-linecap:round;
+      stroke-dasharray:176;
+      stroke-dashoffset:176;
+      transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1);
+    }
+    .confidence-pct {
+      position:absolute; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1rem; font-weight:800; color:#fff;
+    }
+    .confidence-text {
+      font-size:.82rem; color:var(--muted); line-height:1.5;
+    }
+    .confidence-text strong { color:#a78bfa; }
+
+    /* ─── Dimension Radar (simple bars) ────────────────────────── */
+    .dimensions {
+      display:grid; grid-template-columns:1fr 1fr; gap:.5rem .8rem;
+      margin:1rem 0 1.4rem;
+    }
+    .dim-item {
+      display:flex; flex-direction:column; gap:.2rem;
+    }
+    .dim-head {
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .dim-label { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+    .dim-val   { font-size:.72rem; color:#c4b5fd; font-weight:700; }
+    .dim-track {
+      height:5px; background:rgba(255,255,255,.1); border-radius:50px; overflow:hidden;
+    }
+    .dim-fill {
+      height:100%; border-radius:50px; width:0;
+      transition:width 1.2s cubic-bezier(.4,0,.2,1);
+    }
+
+    @media (max-width:580px) {
+      .dimensions { grid-template-columns:1fr; }
+      .confidence-wrap { flex-direction:column; text-align:center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Animated Background ───────────────────── -->
+<div id="bg"></div>
+
+<!-- ── Confetti Canvas ───────────────────────── -->
+<canvas id="confetti"></canvas>
+
+<!-- ══════════════════════════════════════════════
+     WELCOME SCREEN
+═══════════════════════════════════════════════ -->
+<section class="screen active" id="welcomeScreen">
+  <div class="wrap">
+    <div class="trophy-wrap">
+      <span class="trophy-ring"></span>
+      <span class="trophy-ring r2"></span>
+      <span class="trophy-ring r3"></span>
+      <span class="trophy-icon">🏆</span>
+    </div>
+    <h1 class="brand">Find Perfect Sport</h1>
+    <p class="tagline">Discover Your Perfect Sport</p>
+    <p class="desc">
+      Our AI-powered engine analyses your personality across 6 dimensions —
+      activity level, play style, environment, competitiveness, physicality &amp; reflexes —
+      to recommend your ideal sport from 18 world-class disciplines.
+    </p>
+
+    <!-- Sport ticker -->
+    <div class="ticker-wrap">
+      <div class="ticker-track" id="tickerTrack">
+        <span class="ticker-item">⚽</span><span class="ticker-item">🏀</span>
+        <span class="ticker-item">🎾</span><span class="ticker-item">🏏</span>
+        <span class="ticker-item">🏸</span><span class="ticker-item">🏊</span>
+        <span class="ticker-item">🏃</span><span class="ticker-item">🚴</span>
+        <span class="ticker-item">🏐</span><span class="ticker-item">🏓</span>
+        <span class="ticker-item">♟️</span><span class="ticker-item">🥊</span>
+        <span class="ticker-item">⛳</span><span class="ticker-item">🏑</span>
+        <span class="ticker-item">🤸</span><span class="ticker-item">🏹</span>
+        <span class="ticker-item">⛷️</span><span class="ticker-item">🏄</span>
+        <!-- duplicate for seamless loop -->
+        <span class="ticker-item">⚽</span><span class="ticker-item">🏀</span>
+        <span class="ticker-item">🎾</span><span class="ticker-item">🏏</span>
+        <span class="ticker-item">🏸</span><span class="ticker-item">🏊</span>
+        <span class="ticker-item">🏃</span><span class="ticker-item">🚴</span>
+        <span class="ticker-item">🏐</span><span class="ticker-item">🏓</span>
+        <span class="ticker-item">♟️</span><span class="ticker-item">🥊</span>
+        <span class="ticker-item">⛳</span><span class="ticker-item">🏑</span>
+        <span class="ticker-item">🤸</span><span class="ticker-item">🏹</span>
+        <span class="ticker-item">⛷️</span><span class="ticker-item">🏄</span>
+      </div>
+    </div>
+
+    <!-- Sport pills grid -->
+    <div class="sport-grid">
+      <span class="sport-pill">⚽ Football</span>
+      <span class="sport-pill">🏀 Basketball</span>
+      <span class="sport-pill">🏏 Cricket</span>
+      <span class="sport-pill">🎾 Tennis</span>
+      <span class="sport-pill">🏸 Badminton</span>
+      <span class="sport-pill">🏊 Swimming</span>
+      <span class="sport-pill">🏃 Running</span>
+      <span class="sport-pill">🚴 Cycling</span>
+      <span class="sport-pill">🏐 Volleyball</span>
+      <span class="sport-pill">🏓 Table Tennis</span>
+      <span class="sport-pill">♟️ Chess</span>
+      <span class="sport-pill">🥊 Boxing</span>
+      <span class="sport-pill">⛳ Golf</span>
+      <span class="sport-pill">🏑 Hockey</span>
+      <span class="sport-pill">🤸 Gymnastics</span>
+      <span class="sport-pill">🏹 Archery</span>
+      <span class="sport-pill">⛷️ Skiing</span>
+      <span class="sport-pill">🏄 Surfing</span>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-num">15</div><div class="stat-lbl">Questions</div></div>
+      <div class="stat-box"><div class="stat-num">18</div><div class="stat-lbl">Sports</div></div>
+      <div class="stat-box"><div class="stat-num">AI</div><div class="stat-lbl">Matching</div></div>
+      <div class="stat-box"><div class="stat-num">🎉</div><div class="stat-lbl">Instant Result</div></div>
+    </div>
+
+    <button class="btn-main" onclick="startQuiz()">Start Quiz &nbsp;→</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     QUIZ SCREEN
+═══════════════════════════════════════════════ -->
+<section class="screen" id="quizScreen">
+  <div class="wrap">
+    <div class="quiz-meta">
+      <span class="q-counter">Question <strong id="qNum">1</strong> of <strong id="qTotal">15</strong></span>
+      <span style="font-size:.82rem;color:var(--muted);">Choose one answer</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <div class="q-card" id="qCard">
+      <span class="q-emoji" id="qEmoji"></span>
+      <p  class="q-text"  id="qText"></p>
+      <div class="options" id="opts"></div>
+    </div>
+    <div class="quiz-foot">
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()">Next &rarr;</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     LOADING SCREEN
+═══════════════════════════════════════════════ -->
+<section class="screen" id="loadingScreen">
+  <div class="wrap">
+    <div class="loader-ball">🤖</div>
+    <h2 class="load-title">AI Analysis in Progress</h2>
+    <p class="load-sub">Processing 15 responses<span class="dots"><span>.</span><span>.</span><span>.</span></span></p>
+    <div class="load-steps">
+      <div class="load-step" id="ls1">📊 Extracting personality traits...</div>
+      <div class="load-step" id="ls2">🧬 Mapping sport compatibility...</div>
+      <div class="load-step" id="ls3">⚡ Scoring 18 sport dimensions...</div>
+      <div class="load-step" id="ls4">🎯 Generating recommendation...</div>
+    </div>
+    <div class="load-bar-wrap"><div class="load-bar"></div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     RESULT SCREEN
+═══════════════════════════════════════════════ -->
+<section class="screen" id="resultScreen">
+  <div class="wrap">
+    <div class="ai-badge">🤖 AI Sport Analysis Complete</div>
+    <span class="result-emoji" id="resEmoji"></span>
+    <p class="result-eyebrow">Your Perfect Sport Is</p>
+    <h2 class="result-sport" id="resSport"></h2>
+    <div class="result-card">
+      <!-- Confidence meter -->
+      <div class="confidence-wrap" id="resConfidence"></div>
+      <!-- Profile traits -->
+      <p class="traits-label">Your Profile</p>
+      <div class="traits-wrap" id="resTraits"></div>
+      <!-- AI explanation -->
+      <p class="result-desc" id="resDesc"></p>
+      <!-- Dimension breakdown -->
+      <p class="bars-label">Dimension Breakdown</p>
+      <div class="dimensions" id="resDims"></div>
+      <!-- Top 5 matches -->
+      <p class="bars-label">Top 5 Sport Matches</p>
+      <div class="score-bars" id="resBars"></div>
+    </div>
+    <div class="result-btns">
+      <button class="btn-restart" onclick="restartQuiz()">🔄 Try Again</button>
+      <button class="btn-main" style="padding:.85rem 2rem;font-size:1rem;" onclick="shareResult()">🔗 Share Result</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════ -->
+<script>
+/* ─── Sports catalogue ─────────────────────────────────────────── */
+const SPORTS = {
+  football:   { name:'Football',    emoji:'⚽', color:'#4ade80' },
+  basketball: { name:'Basketball',  emoji:'🏀', color:'#fb923c' },
+  cricket:    { name:'Cricket',     emoji:'🏏', color:'#a3e635' },
+  tennis:     { name:'Tennis',      emoji:'🎾', color:'#facc15' },
+  badminton:  { name:'Badminton',   emoji:'🏸', color:'#38bdf8' },
+  swimming:   { name:'Swimming',    emoji:'🏊', color:'#22d3ee' },
+  running:    { name:'Running',     emoji:'🏃', color:'#f87171' },
+  cycling:    { name:'Cycling',     emoji:'🚴', color:'#c084fc' },
+  volleyball: { name:'Volleyball',  emoji:'🏐', color:'#f9a8d4' },
+  tableTennis:{ name:'Table Tennis',emoji:'🏓', color:'#e879f9' },
+  chess:      { name:'Chess',       emoji:'♟️', color:'#94a3b8' },
+  boxing:     { name:'Boxing',      emoji:'🥊', color:'#ef4444' },
+  golf:       { name:'Golf',        emoji:'⛳', color:'#84cc16' },
+  hockey:     { name:'Hockey',      emoji:'🏑', color:'#06b6d4' },
+  gymnastics: { name:'Gymnastics',  emoji:'🤸', color:'#f59e0b' },
+  archery:    { name:'Archery',     emoji:'🏹', color:'#8b5cf6' },
+  skiing:     { name:'Skiing',      emoji:'⛷️', color:'#bae6fd' },
+  surfing:    { name:'Surfing',     emoji:'🏄', color:'#0ea5e9' },
+};
+
+/* ─── Descriptions ─────────────────────────────────────────────── */
+const DESCS = {
+  football:   "You're a natural team player who thrives on fast-paced action, physicality, and the electric thrill of scoring goals. Football channels your love for running, teamwork, and intense competition on a grand outdoor stage.",
+  basketball: "Your quick thinking, love for squad dynamics, and competitive fire make Basketball a perfect fit. You enjoy rapid-fire indoor action, slick strategic plays, and the buzz of working tightly with teammates.",
+  cricket:    "Your patient, strategic mindset combined with a love for long-format team play make Cricket your ideal sport. You relish complex tactics, sunny outdoor settings, and the deep satisfaction of a well-crafted innings.",
+  tennis:     "Your precision, quick reflexes, and individual competitive drive align perfectly with Tennis. You enjoy a sport where personal technique, sharp mental focus, and skill decide every single point.",
+  badminton:  "Your lightning-fast reflexes, agility, and love for skill-based indoor play make Badminton your perfect match. You thrive on precise hand-eye movements, explosive rallies, and lightning reactions.",
+  swimming:   "Your affinity for water, preference for personal challenges, and desire for whole-body fitness make Swimming your ideal sport. It's simultaneously meditative, physically demanding, and deeply refreshing.",
+  running:    "Your passion for cardio, personal-best challenges, and outdoor freedom make Running your ultimate sport. It demands nothing but your shoes and willpower — yet rewards you with incredible fitness and clarity.",
+  cycling:    "Your endurance mindset, love for the outdoors, and craving for long-distance rhythm make Cycling a perfect fit. You enjoy the freedom of open roads, scenic landscapes, and the quiet power of sustained effort.",
+  volleyball: "Your fun-loving, social nature and love for a sport where every player contributes equally make Volleyball your match. It's energetic, inclusive, and rewards sharp coordination and great teamwork.",
+  tableTennis:"Your ultra-fast reflexes, sharp focus, and love for quick intense games make Table Tennis your best sport. Matches are short, fiercely competitive, and reward the sharpest minds and fastest hands.",
+  chess:      "Your analytical mind, calm under pressure, love for deep rules, and flair for outsmarting opponents make Chess your sport. It is the ultimate test of pure intellect, patience, and strategic mastery.",
+  boxing:     "Your explosive power, iron determination, and hunger for intense one-on-one combat make Boxing your perfect sport. It demands supreme fitness, fearless courage, and the mental toughness to dig deep every single round.",
+  golf:       "Your patience, love for the outdoors, precise technique, and quiet competitive nature align perfectly with Golf. Every round is a personal battle — against the course, the conditions, and yourself.",
+  hockey:     "Your love for fast-paced team play, sharp reflexes, and physical outdoor competition make Hockey an electrifying fit. It combines blazing speed, skilful stick work, teamwork, and raw athletic energy.",
+  gymnastics: "Your grace, flexibility, extraordinary body control, and love for artistic yet powerfully athletic performance make Gymnastics perfect for you. It is one of the most demanding and visually spectacular sports in the world.",
+  archery:    "Your calm focus, steady hands, love for pin-point precision, and individual competitive drive make Archery your perfect match. It is the ultimate test of stillness, breath control, and laser-sharp mental discipline.",
+  skiing:     "Your love for outdoor adventure, speed, and the heart-pumping thrill of mountain terrain make Skiing your perfect sport. It demands balance, fearlessness, and a deep connection with the natural environment.",
+  surfing:    "Your free spirit, love for water and nature, and desire for a sport that feels like pure freedom make Surfing your ultimate match. Every wave is unique, every ride is electric, and no two sessions are ever the same.",
+};
+
+/* ─── Questions ────────────────────────────────────────────────── */
+const QUESTIONS = [
+  {
+    emoji:'💪', q:'How physically active are you in your daily life?',
+    opts:[
+      {t:'Very active – I exercise or play sport regularly', s:{football:2,basketball:2,running:3,cycling:3,swimming:2,cricket:1,boxing:2,skiing:2,hockey:2,surfing:2}},
+      {t:'Moderately active – I exercise a few times a week', s:{tennis:2,badminton:2,volleyball:2,cricket:2,tableTennis:1,golf:2,gymnastics:2}},
+      {t:'Slightly active – occasional walks or casual movement', s:{tableTennis:2,chess:1,badminton:1,cycling:1,archery:1,golf:1}},
+      {t:'Not very active – mostly desk-based or sedentary', s:{chess:3,tableTennis:2}},
+    ]
+  },
+  {
+    emoji:'🤝', q:'Do you prefer team sports or individual sports?',
+    opts:[
+      {t:'Team sports – the more teammates the better!', s:{football:3,basketball:3,cricket:3,volleyball:3,hockey:3}},
+      {t:'Individual – I rely purely on myself', s:{tennis:2,swimming:2,running:2,cycling:2,chess:2,boxing:2,golf:2,archery:2,skiing:2,surfing:2}},
+      {t:'Doubles / pairs – with just one partner', s:{tennis:2,badminton:3,tableTennis:3}},
+      {t:'No preference – I enjoy both equally', s:{volleyball:2,cricket:1,badminton:1,swimming:1,gymnastics:1}},
+    ]
+  },
+  {
+    emoji:'🎯', q:'What do you enjoy most in a sport?',
+    opts:[
+      {t:'Speed, agility and explosive running', s:{running:3,football:3,basketball:2,cycling:2,skiing:3,hockey:2}},
+      {t:'Strength, power and raw physicality', s:{football:3,basketball:2,cricket:2,volleyball:2,boxing:4,hockey:2}},
+      {t:'Strategy, tactics and outsmarting opponents', s:{chess:4,cricket:3,tableTennis:2,golf:2,archery:1}},
+      {t:'Precision, reflexes and skill-based control', s:{badminton:3,tennis:3,tableTennis:3,archery:4,gymnastics:3,golf:2}},
+    ]
+  },
+  {
+    emoji:'🏟️', q:'Where do you most prefer to play or train?',
+    opts:[
+      {t:'Indoors – gym, hall or climate-controlled court', s:{badminton:3,tableTennis:3,chess:2,basketball:2,boxing:2,gymnastics:3,archery:2}},
+      {t:'Outdoors – fields, parks or open tracks', s:{football:3,cricket:3,running:3,cycling:3,tennis:2,hockey:3,golf:3,skiing:2}},
+      {t:'In or near water – pool, lake or ocean', s:{swimming:5,surfing:4}},
+      {t:"Flexible – I'm happy anywhere", s:{volleyball:2,tennis:2,running:1,archery:1}},
+    ]
+  },
+  {
+    emoji:'🏅', q:'How competitive are you?',
+    opts:[
+      {t:'Highly competitive – I always want to win', s:{chess:3,tennis:2,football:2,cricket:2,boxing:2,golf:2}},
+      {t:"Somewhat competitive – winning matters but isn't everything", s:{badminton:2,tableTennis:2,basketball:2,volleyball:2,hockey:2}},
+      {t:'Just for fun – I play to enjoy and be active', s:{swimming:2,running:2,cycling:2,volleyball:2,surfing:2,skiing:2}},
+      {t:'Self-improvement – I challenge myself personally', s:{running:3,cycling:3,swimming:3,gymnastics:3,archery:3}},
+    ]
+  },
+  {
+    emoji:'🏋️', q:'What type of training do you prefer?',
+    opts:[
+      {t:'Cardio – endurance, running, stamina building', s:{running:4,cycling:3,swimming:3,football:2,hockey:2,skiing:2,surfing:2}},
+      {t:'Skill-based – technique, timing, hand-eye coordination', s:{tennis:3,badminton:3,tableTennis:3,gymnastics:3,archery:3,golf:3}},
+      {t:'Tactical – studying opponents, planning strategy', s:{chess:4,cricket:3,football:1,golf:2,archery:1}},
+      {t:'Strength – resistance training and power work', s:{football:3,basketball:3,volleyball:2,boxing:4,hockey:2}},
+    ]
+  },
+  {
+    emoji:'✨', q:'What motivates you most in sport?',
+    opts:[
+      {t:'Winning trophies and competitions', s:{chess:2,tennis:2,football:2,cricket:2,boxing:2,golf:2}},
+      {t:'Staying fit and healthy', s:{running:3,cycling:3,swimming:3,gymnastics:2,boxing:2}},
+      {t:'Having fun and enjoying the social experience', s:{volleyball:3,badminton:2,tableTennis:2,surfing:3,skiing:2}},
+      {t:'Mastering strategy and outsmarting the opponent', s:{chess:4,cricket:3,tableTennis:2,golf:2,archery:2}},
+    ]
+  },
+  {
+    emoji:'�', q:'What team size feels most comfortable to you?',
+    opts:[
+      {t:'Solo – just me, no team needed', s:{running:3,cycling:3,swimming:3,chess:3,golf:3,archery:3,skiing:3,surfing:3}},
+      {t:'Pair or duo – me and one partner', s:{tennis:3,badminton:3,tableTennis:3}},
+      {t:'Small team (5–7 players)', s:{basketball:3,volleyball:3,hockey:1}},
+      {t:'Large team (11 or more players)', s:{football:4,cricket:4,hockey:3}},
+    ]
+  },
+  {
+    emoji:'⚡', q:'How would you describe your reaction speed?',
+    opts:[
+      {t:'Lightning fast – I react almost instantly', s:{tableTennis:4,badminton:4,boxing:3,hockey:3}},
+      {t:'Quick – faster than most people', s:{tennis:3,football:2,basketball:2,hockey:2,skiing:2,surfing:2}},
+      {t:'Average – normal everyday reactions', s:{volleyball:2,cricket:2,swimming:2}},
+      {t:'Measured – I think before I act', s:{chess:4,cricket:2,cycling:2,golf:3,archery:4}},
+    ]
+  },
+  {
+    emoji:'🌡️', q:'What climate or environment energises you?',
+    opts:[
+      {t:'Hot and sunny outdoors', s:{cricket:3,football:2,running:2,tennis:2,golf:3,surfing:2}},
+      {t:'Cool and breezy outdoors', s:{cycling:3,running:2,football:2,skiing:4,hockey:2}},
+      {t:'Indoors – cool, air-conditioned and controlled', s:{badminton:3,tableTennis:3,chess:3,basketball:2,boxing:2,gymnastics:3}},
+      {t:'In water – pool, sea or open water', s:{swimming:5,surfing:4}},
+    ]
+  },
+  {
+    emoji:'💥', q:'How do you feel about physical contact in sport?',
+    opts:[
+      {t:'Love it – physical contact is the excitement!', s:{football:4,basketball:2,cricket:1,boxing:5,hockey:3}},
+      {t:'Some is fine – light contact is ok', s:{basketball:2,volleyball:2,cricket:2,hockey:2}},
+      {t:'Minimal contact preferred', s:{tennis:2,badminton:2,tableTennis:2,gymnastics:2,archery:2,golf:2}},
+      {t:'No contact at all – keep it clean!', s:{chess:3,swimming:2,running:2,cycling:2,golf:2,archery:2,skiing:2,gymnastics:2}},
+    ]
+  },
+  {
+    emoji:'🧠', q:'Under pressure, how do you typically respond?',
+    opts:[
+      {t:'Stay calm, think clearly and form a strategy', s:{chess:4,cricket:3,tennis:2,golf:3,archery:4}},
+      {t:'React fast on pure instinct and reflexes', s:{badminton:3,tableTennis:3,football:2,boxing:3,hockey:2,skiing:2}},
+      {t:'Lead the team, rally others and take charge', s:{football:3,basketball:3,volleyball:3,hockey:3}},
+      {t:'Focus inward – rely on personal form and rhythm', s:{running:3,cycling:3,swimming:3,gymnastics:3,archery:2,skiing:2}},
+    ]
+  },
+  {
+    emoji:'🏆', q:'Which best describes your sport personality?',
+    opts:[
+      {t:'The Tactical Mastermind – always thinking steps ahead', s:{chess:4,cricket:3,golf:3,archery:2}},
+      {t:'The Speed Demon – fast, agile and always in motion', s:{running:4,cycling:3,football:2,skiing:3,surfing:2,hockey:2}},
+      {t:'The Reflex Machine – precision and lightning reactions', s:{badminton:4,tableTennis:3,tennis:2,boxing:3,archery:4}},
+      {t:'The Team Leader – rallying teammates to victory', s:{football:3,basketball:3,volleyball:3,cricket:2,hockey:3}},
+    ]
+  },
+  {
+    emoji:'🔥', q:'Do you enjoy extreme or adventure sports?',
+    opts:[
+      {t:'Absolutely – the more thrilling the better!', s:{skiing:3,surfing:3,boxing:2,running:2}},
+      {t:'A bit of adventure is great!', s:{cycling:2,hockey:2,swimming:2,tennis:1}},
+      {t:'I prefer safe and controlled environments', s:{gymnastics:2,archery:2,tableTennis:1,golf:1}},
+      {t:'Not for me – I like low-risk sport', s:{chess:3,golf:2,tableTennis:2,badminton:1}},
+    ]
+  },
+  {
+    emoji:'🦁', q:'What sporting trait do you admire most in yourself?',
+    opts:[
+      {t:'Raw power and explosive strength', s:{boxing:4,football:3,hockey:3,basketball:2}},
+      {t:'Flexibility, grace and body control', s:{gymnastics:5,archery:2,swimming:2}},
+      {t:'Cool head and sharp tactical mind', s:{chess:4,golf:3,cricket:3,archery:3}},
+      {t:'Endurance and never giving up', s:{running:4,cycling:4,swimming:3,skiing:2,surfing:2}},
+    ]
+  },
+];
+
+/* ─── State ────────────────────────────────────────────────────── */
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let scores  = {};
+let audioCtx = null;
+
+function resetScores() {
+  Object.keys(SPORTS).forEach(k => scores[k] = 0);
+}
+
+/* ─── Audio (lazy init) ────────────────────────────────────────── */
+function getAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+  }
+  return audioCtx;
+}
+function playClick() {
+  const ctx = getAudio(); if (!ctx) return;
+  try {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(660, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(940, ctx.currentTime + .08);
+    g.gain.setValueAtTime(.18, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .14);
+    o.start(ctx.currentTime); o.stop(ctx.currentTime + .14);
+  } catch(e){}
+}
+function playSuccess() {
+  const ctx = getAudio(); if (!ctx) return;
+  try {
+    [523,659,784,1047].forEach((f,i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = f; o.type = 'sine';
+      const t = ctx.currentTime + i * .13;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(.28, t + .05);
+      g.gain.exponentialRampToValueAtTime(.001, t + .28);
+      o.start(t); o.stop(t + .28);
+    });
+  } catch(e){}
+}
+
+/* ─── Animated Background ──────────────────────────────────────── */
+(function buildBg() {
+  const bg = document.getElementById('bg');
+
+  // All sports icons — 3 pools for different layers
+  const iconsA = ['⚽','🏀','🎾','🏏','🏸','🏊','🏃','🚴','🏐','🏓','♟️','🏆',
+                  '🥊','⛳','🏑','🤸','🏹','⛷️','🏄','🥋','🎱','🤼','🎳','🤺',
+                  '🏇','🧗','🤾','🎯','🥅','🏒','🛹','🎿'];
+  const iconsB = ['⚽','🏀','🎾','🏏','🏸','🏊','🏃','🚴','🏐','🏓',
+                  '🥊','⛳','🏑','🏄','⛷️','🤸','🏹','♟️','🏆','🎽'];
+  const iconsC = ['🏆','⚽','🏀','🎾','🥊','🏊','🚴','🏑','⛷️','🏄','🤸','🏹'];
+
+  // Layer A – normal float, medium size, 45 icons
+  iconsA.forEach((ic, i) => {
+    const el = document.createElement('div');
+    el.className = 'float-icon' + (i % 4 === 0 ? ' wave' : '');
+    el.textContent = ic;
+    el.style.left             = (Math.random() * 102 - 1) + '%';
+    el.style.fontSize         = (Math.random() * 2 + 1.8) + 'rem';
+    el.style.animationDuration= (Math.random() * 16 + 14) + 's';
+    el.style.animationDelay   = -(Math.random() * 28) + 's';
+    bg.appendChild(el);
+  });
+
+  // Layer B – fast float, smaller, 20 icons
+  iconsB.forEach(ic => {
+    const el = document.createElement('div');
+    el.className = 'float-icon fast';
+    el.textContent = ic;
+    el.style.left             = (Math.random() * 100) + '%';
+    el.style.fontSize         = (Math.random() * 1.2 + 1.2) + 'rem';
+    el.style.animationDuration= (Math.random() * 10 + 8) + 's';
+    el.style.animationDelay   = -(Math.random() * 16) + 's';
+    bg.appendChild(el);
+  });
+
+  // Layer C – large & faint background giants, 12 icons
+  iconsC.forEach(ic => {
+    const el = document.createElement('div');
+    el.className = 'float-icon large';
+    el.textContent = ic;
+    el.style.left             = (Math.random() * 95) + '%';
+    el.style.fontSize         = (Math.random() * 3 + 4.5) + 'rem';
+    el.style.animationDuration= (Math.random() * 22 + 22) + 's';
+    el.style.animationDelay   = -(Math.random() * 35) + 's';
+    bg.appendChild(el);
+  });
+
+  // Glowing colour orbs
+  const orbs = [
+    {w:'520px',h:'520px',bg:'radial-gradient(circle,#6c63ff 0%,transparent 70%)',top:'10%',left:'-8%',dur:'14s'},
+    {w:'440px',h:'440px',bg:'radial-gradient(circle,#ec4899 0%,transparent 70%)',top:'55%',left:'75%',dur:'18s',delay:'4s'},
+    {w:'380px',h:'380px',bg:'radial-gradient(circle,#0ea5e9 0%,transparent 70%)',top:'75%',left:'15%',dur:'12s',delay:'7s'},
+    {w:'300px',h:'300px',bg:'radial-gradient(circle,#fbbf24 0%,transparent 70%)',top:'30%',left:'60%',dur:'20s',delay:'2s'},
+    {w:'260px',h:'260px',bg:'radial-gradient(circle,#4ade80 0%,transparent 70%)',top:'5%', left:'80%',dur:'16s',delay:'9s'},
+  ];
+  orbs.forEach(o => {
+    const el = document.createElement('div');
+    el.className = 'orb';
+    el.style.width           = o.w;
+    el.style.height          = o.h;
+    el.style.background      = o.bg;
+    el.style.top             = o.top;
+    el.style.left            = o.left;
+    el.style.opacity         = '0.18';
+    el.style.animationDuration = o.dur;
+    if (o.delay) el.style.animationDelay = o.delay;
+    bg.appendChild(el);
+  });
+})();
+
+/* ─── Screen helper ────────────────────────────────────────────── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ─── Start ────────────────────────────────────────────────────── */
+function startQuiz() {
+  resetScores();
+  current = 0;
+  answers.fill(null);
+  showScreen('quizScreen');
+  renderQ();
+}
+
+/* ─── Render question ──────────────────────────────────────────── */
+function renderQ() {
+  const q    = QUESTIONS[current];
+  const card = document.getElementById('qCard');
+
+  // slide-in animation
+  card.classList.remove('anim-in');
+  void card.offsetWidth;
+  card.classList.add('anim-in');
+
+  document.getElementById('qNum').textContent   = current + 1;
+  document.getElementById('qTotal').textContent = QUESTIONS.length;
+  document.getElementById('qEmoji').textContent = q.emoji;
+  document.getElementById('qText').textContent  = q.q;
+
+  // progress (reflects completed questions)
+  document.getElementById('progFill').style.width =
+    (current / QUESTIONS.length * 100) + '%';
+
+  // options
+  const grid = document.getElementById('opts');
+  grid.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt' + (answers[current] === idx ? ' selected' : '');
+    btn.innerHTML =
+      `<span class="opt-ltr">${letters[idx]}</span><span>${opt.t}</span>`;
+    btn.onclick = () => selectOpt(idx, btn);
+    grid.appendChild(btn);
+  });
+
+  refreshNext();
+}
+
+/* ─── Select option ────────────────────────────────────────────── */
+function selectOpt(idx, btn) {
+  playClick();
+  document.querySelectorAll('.opt').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  answers[current] = idx;
+  refreshNext();
+}
+
+/* ─── Next button state ────────────────────────────────────────── */
+function refreshNext() {
+  const btn = document.getElementById('btnNext');
+  if (answers[current] !== null) {
+    btn.classList.add('ready');
+    btn.textContent = current === QUESTIONS.length - 1 ? '🏆 See My Result' : 'Next →';
+  } else {
+    btn.classList.remove('ready');
+    btn.textContent = 'Next →';
+  }
+}
+
+/* ─── Next question ────────────────────────────────────────────── */
+function nextQuestion() {
+  if (answers[current] === null) return;
+
+  // Tally scores for this answer
+  const chosen = QUESTIONS[current].opts[answers[current]];
+  Object.entries(chosen.s).forEach(([sport, pts]) => {
+    scores[sport] = (scores[sport] || 0) + pts;
+  });
+
+  if (current < QUESTIONS.length - 1) {
+    const card = document.getElementById('qCard');
+    card.classList.add('anim-out');
+    setTimeout(() => {
+      card.classList.remove('anim-out');
+      current++;
+      renderQ();
+    }, 320);
+  } else {
+    // hit 100% before leaving
+    document.getElementById('progFill').style.width = '100%';
+    setTimeout(() => showResult(), 300);
+  }
+}
+
+/* ─── Show result (with AI loading animation) ────────────────── */
+function showResult() {
+  showScreen('loadingScreen');
+
+  // Animate analysis steps
+  const steps = ['ls1','ls2','ls3','ls4'];
+  steps.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.classList.remove('active','done'); }
+  });
+
+  steps.forEach((id, i) => {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('active');
+        if (i > 0) {
+          const prev = document.getElementById(steps[i - 1]);
+          if (prev) { prev.classList.remove('active'); prev.classList.add('done'); }
+        }
+      }
+    }, i * 550 + 250);
+  });
+
+  setTimeout(() => {
+    const last = document.getElementById(steps[steps.length - 1]);
+    if (last) { last.classList.remove('active'); last.classList.add('done'); }
+  }, 2300);
+
+  setTimeout(() => {
+    buildResult();
+    showScreen('resultScreen');
+    launchConfetti();
+    playSuccess();
+  }, 2600);
+}
+
+/* ─── AI Analysis Helpers ──────────────────────────────────────── */
+function calculateMaxPossible(sportKey) {
+  let max = 0;
+  QUESTIONS.forEach(q => {
+    let best = 0;
+    q.opts.forEach(opt => {
+      if (opt.s[sportKey] && opt.s[sportKey] > best) best = opt.s[sportKey];
+    });
+    max += best;
+  });
+  return max;
+}
+
+function getProfileTraits() {
+  const traits = [];
+  const maps = [
+    ['🔥 Very Active','⚡ Moderately Active','🚶 Lightly Active','🪑 Low Activity'],
+    ['👥 Team Player','🧍 Solo Competitor','🤝 Duo Partner','🔄 Flexible Style'],
+    ['💨 Speed Lover','💪 Strength Focused','🧠 Strategic Mind','🎯 Precision Master'],
+    ['🏢 Indoor','🌿 Outdoor','🌊 Aquatic','📍 Any Setting'],
+    ['🏅 Highly Competitive','⚔️ Competitive','🎈 Casual','📈 Self-Improver'],
+    null, null, null, null, null,
+    ['💥 Contact Sport','👊 Moderate Contact','✋ Low Contact','🕊️ No Contact'],
+  ];
+  maps.forEach((m, i) => {
+    if (m && answers[i] !== null) traits.push(m[answers[i]]);
+  });
+  return traits;
+}
+
+function getDimensionScores() {
+  const dims = {
+    'Stamina':    { val:0, max:0, color:'#f87171' },
+    'Strategy':   { val:0, max:0, color:'#a78bfa' },
+    'Teamwork':   { val:0, max:0, color:'#4ade80' },
+    'Precision':  { val:0, max:0, color:'#38bdf8' },
+    'Physicality': { val:0, max:0, color:'#fbbf24' },
+    'Adaptability':{ val:0, max:0, color:'#f472b6' },
+  };
+  // Map answers to dimensions
+  if (answers[0] !== null) {
+    const v = [100,70,35,10]; dims.Stamina.val += v[answers[0]]; dims.Stamina.max += 100;
+  }
+  if (answers[2] !== null) {
+    const v = [90,80,20,60]; dims.Physicality.val += v[answers[2]]; dims.Physicality.max += 100;
+    const s = [20,15,100,80]; dims.Strategy.val += s[answers[2]]; dims.Strategy.max += 100;
+  }
+  if (answers[1] !== null) {
+    const v = [100,15,50,60]; dims.Teamwork.val += v[answers[1]]; dims.Teamwork.max += 100;
+  }
+  if (answers[5] !== null) {
+    const v = [90,30,10,85]; dims.Stamina.val += v[answers[5]]; dims.Stamina.max += 100;
+    const s = [20,80,100,30]; dims.Strategy.val += s[answers[5]]; dims.Strategy.max += 100;
+  }
+  if (answers[8] !== null) {
+    const v = [100,80,50,30]; dims.Precision.val += v[answers[8]]; dims.Precision.max += 100;
+  }
+  if (answers[3] !== null) {
+    const v = [60,60,70,90]; dims.Adaptability.val += v[answers[3]]; dims.Adaptability.max += 100;
+  }
+  if (answers[4] !== null) {
+    const v = [90,70,30,80]; dims.Physicality.val += v[answers[4]]; dims.Physicality.max += 100;
+  }
+  if (answers[11] !== null) {
+    const s = [100,40,60,70]; dims.Strategy.val += s[answers[11]]; dims.Strategy.max += 100;
+  }
+  if (answers[13] !== null) {
+    const v = [95,65,35,15]; dims.Adaptability.val += v[answers[13]]; dims.Adaptability.max += 100;
+  }
+  if (answers[14] !== null) {
+    const v = [95,50,30,80]; dims.Physicality.val += v[answers[14]]; dims.Physicality.max += 100;
+    const p = [40,90,60,40]; dims.Precision.val += p[answers[14]]; dims.Precision.max += 100;
+  }
+  // Normalize to percentage
+  Object.values(dims).forEach(d => {
+    d.pct = d.max > 0 ? Math.round(d.val / d.max * 100) : 50;
+  });
+  return dims;
+}
+
+function generateExplanation(topKey, sorted) {
+  const sp = SPORTS[topKey];
+  const fragments = [];
+
+  if (answers[0] !== null) {
+    const m = ['high physical activity level','moderate fitness routine','relaxed activity style','calm sedentary lifestyle'];
+    fragments.push(m[answers[0]]);
+  }
+  if (answers[1] !== null) {
+    const m = ['passion for team dynamics','individual competitive drive','partnership-based play style','versatile social flexibility'];
+    fragments.push(m[answers[1]]);
+  }
+  if (answers[2] !== null) {
+    const m = ['craving for speed and agility','love of strength and power','deep strategic thinking','precision and skill focus'];
+    fragments.push(m[answers[2]]);
+  }
+  if (answers[3] !== null) {
+    const m = ['indoor training preference','outdoor environment affinity','water-based passion','flexible setting adaptability'];
+    fragments.push(m[answers[3]]);
+  }
+  if (answers[11] !== null) {
+    const m = ['calm analytical pressure response','instinctive fast reactions','natural team leadership','focused self-reliance'];
+    fragments.push(m[answers[11]]);
+  }
+
+  const picked = fragments.slice(0, 4);
+  const traitStr = picked.length > 1
+    ? picked.slice(0, -1).join(', ') + ' and ' + picked[picked.length - 1]
+    : picked[0] || 'unique personality blend';
+
+  const runner = sorted.length > 1 ? SPORTS[sorted[1][0]].name : null;
+  const runnerBit = runner
+    ? ` ${runner} also ranks highly in your profile, but `
+    : ' ';
+
+  return `Our AI engine analysed your 15 responses across 6 personality dimensions and detected a strong alignment pattern. Your ${traitStr} combine to form an exceptional fit with ${sp.name}. ${DESCS[topKey]}${runnerBit}${sp.name} emerges as your strongest overall match across every measured dimension.`;
+}
+
+/* ─── Build result screen ──────────────────────────────────────── */
+function buildResult() {
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const [topKey, topVal] = sorted[0];
+  const sport = SPORTS[topKey];
+
+  // Real match percentage based on theoretical maximum
+  const maxPossible = calculateMaxPossible(topKey);
+  const matchPct = maxPossible > 0 ? Math.round(topVal / maxPossible * 100) : 0;
+
+  document.getElementById('resEmoji').textContent = sport.emoji;
+  document.getElementById('resSport').textContent = sport.name;
+
+  // Confidence ring
+  const confEl = document.getElementById('resConfidence');
+  const dashOffset = 176 - (176 * matchPct / 100);
+  confEl.innerHTML = `
+    <div class="confidence-ring" style="position:relative;">
+      <svg width="68" height="68" viewBox="0 0 62 62">
+        <circle class="ring-bg" cx="31" cy="31" r="28"></circle>
+        <circle class="ring-fg" cx="31" cy="31" r="28" id="confRing"></circle>
+      </svg>
+      <div class="confidence-pct">${matchPct}%</div>
+    </div>
+    <div class="confidence-text">
+      <strong>AI Confidence: ${matchPct}%</strong><br>
+      Based on weighted multi-dimensional analysis of ${QUESTIONS.length} personality indicators across ${Object.keys(SPORTS).length} sports.
+    </div>`;
+  setTimeout(() => {
+    const ring = document.getElementById('confRing');
+    if (ring) ring.style.strokeDashoffset = dashOffset;
+  }, 400);
+
+  // Profile traits
+  const traitsEl = document.getElementById('resTraits');
+  const traits = getProfileTraits();
+  traitsEl.innerHTML = traits.map(t => `<span class="trait-pill">${t}</span>`).join('');
+
+  // Dynamic AI explanation
+  document.getElementById('resDesc').textContent = generateExplanation(topKey, sorted);
+
+  // Dimension breakdown
+  const dimsEl = document.getElementById('resDims');
+  const dims = getDimensionScores();
+  dimsEl.innerHTML = '';
+  Object.entries(dims).forEach(([name, d]) => {
+    const div = document.createElement('div');
+    div.className = 'dim-item';
+    div.innerHTML = `
+      <div class="dim-head">
+        <span class="dim-label">${name}</span>
+        <span class="dim-val">${d.pct}%</span>
+      </div>
+      <div class="dim-track">
+        <div class="dim-fill" style="background:${d.color};" data-pct="${d.pct}"></div>
+      </div>`;
+    dimsEl.appendChild(div);
+  });
+
+  // Top 5 sport bars with real percentages
+  const barsEl = document.getElementById('resBars');
+  barsEl.innerHTML = '';
+  const barColors = ['#a78bfa','#f472b6','#fbbf24','#4ade80','#38bdf8'];
+
+  sorted.slice(0, 5).forEach(([key, val], i) => {
+    const sportMax = calculateMaxPossible(key);
+    const pct = sportMax > 0 ? Math.round(val / sportMax * 100) : 0;
+    const row = document.createElement('div');
+    row.className = 'sb-row';
+    row.innerHTML = `
+      <div class="sb-name">${SPORTS[key].emoji} ${SPORTS[key].name}</div>
+      <div class="sb-track">
+        <div class="sb-fill" style="background:${barColors[i]};" data-pct="${pct}"></div>
+      </div>
+      <div class="sb-val">${pct}%</div>`;
+    barsEl.appendChild(row);
+  });
+
+  // Animate all bars and dimension fills
+  setTimeout(() => {
+    document.querySelectorAll('.sb-fill, .dim-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 400);
+}
+
+/* ─── Confetti ─────────────────────────────────────────────────── */
+function launchConfetti() {
+  const canvas = document.getElementById('confetti');
+  const ctx    = canvas.getContext('2d');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ['#a78bfa','#f472b6','#fbbf24','#4ade80','#38bdf8','#fb923c','#e879f9','#f87171'];
+  const pieces = [];
+
+  for (let i = 0; i < 180; i++) {
+    pieces.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      w: Math.random() * 12 + 6,
+      h: Math.random() * 7  + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - .5) * 3.5,
+      vy: Math.random() * 3.5 + 2,
+      rot: Math.random() * 360,
+      vr: (Math.random() - .5) * 6,
+      shape: Math.random() > .5 ? 'rect' : 'circle',
+    });
+  }
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x  += p.vx;
+      p.y  += p.vy;
+      p.rot+= p.vr;
+      if (p.y > canvas.height + 20) {
+        p.y = -15; p.x = Math.random() * canvas.width;
+      }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      }
+      ctx.restore();
+    });
+    frame++;
+    if (frame < 280) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+
+/* ─── Share ────────────────────────────────────────────────────── */
+function shareResult() {
+  const sorted  = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+  const topKey  = sorted[0][0];
+  const sp      = SPORTS[topKey];
+  const txt     = `🏆 Find Perfect Sport says my ideal sport is ${sp.name} ${sp.emoji}! Take the quiz to find yours!`;
+  if (navigator.share) {
+    navigator.share({ title:'Find Perfect Sport', text: txt }).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(txt)
+      .then(() => alert('✅ Result copied to clipboard!'))
+      .catch(() => alert(txt));
+  }
+}
+
+/* ─── Restart ──────────────────────────────────────────────────── */
+function restartQuiz() {
+  resetScores();
+  current = 0;
+  answers.fill(null);
+  showScreen('welcomeScreen');
+}
+
+/* ─── Resize canvas on window resize ──────────────────────────── */
+window.addEventListener('resize', () => {
+  const canvas = document.getElementById('confetti');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
