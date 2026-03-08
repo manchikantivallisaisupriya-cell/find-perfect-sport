@@ -6,6 +6,8 @@
 
 🔗 **[Try it here](https://sportmatch-tan.vercel.app)**
 
+![Vercel Deploy](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)
+
 ## ✨ Features
 
 - **AI-Powered Scoring Engine** — Each answer contributes weighted points to 18 sports across multiple dimensions (stamina, strategy, teamwork, precision, physicality, adaptability)
