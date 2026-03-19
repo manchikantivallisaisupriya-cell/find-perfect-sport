@@ -10,7 +10,11 @@ import os
 import webbrowser
 import threading
 
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
+# Priority: explicit CLI port, then hosting platform PORT, then default 3000.
+if len(sys.argv) > 1:
+    PORT = int(sys.argv[1])
+else:
+    PORT = int(os.environ.get("PORT", 3000))
 
 # Serve files from the folder where this script lives
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
