@@ -28,19 +28,6 @@
 - **Web Audio API** — Click and success sound effects
 - **Canvas API** — Confetti celebration on results
 - **Vercel** — Static deployment
-- **Replit** — Python runtime with `.replit` runner
-
-## 🚀 Run Locally
-
-```bash
-# Using Python
-python server.py
-
-# Custom port
-python server.py 8080
-```
-
-Then open `http://localhost:3000` in your browser.
 
 ## Deploy
 
@@ -49,20 +36,11 @@ Then open `http://localhost:3000` in your browser.
 - Keep `vercel.json` in the project root.
 - Deploy as a static site (it serves `index.html` for all routes).
 
-### Replit
-
-- Import this repository into Replit.
-- Replit uses `.replit` and runs `python server.py` automatically.
-- `server.py` supports Replit's `PORT` environment variable.
-
 ## 📁 Project Structure
 
 ```
 ├── index.html        # Complete single-file web application
-├── server.py         # Python static file server
-├── .replit           # Replit run/deployment config
 ├── vercel.json       # Vercel deployment configuration
-├── start_server.bat  # Windows quick-start launcher
 └── README.md         # Project documentation
 ```
 
