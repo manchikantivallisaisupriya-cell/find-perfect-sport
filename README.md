@@ -29,12 +29,6 @@
 - **Canvas API** — Confetti celebration on results
 - **Vercel** — Static deployment
 
-## Deploy
-
-### Vercel
-
-- Keep `vercel.json` in the project root.
-- Deploy as a static site (it serves `index.html` for all routes).
 
 ## 📁 Project Structure
 
@@ -43,7 +37,3 @@
 ├── vercel.json       # Vercel deployment configuration
 └── README.md         # Project documentation
 ```
-
-## 📄 License
-
-MIT License
